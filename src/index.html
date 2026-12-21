@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgendaTurnos - Portal de Horas Médicas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor">
+            <div class="barra-superior">
+                <div>
+                    <h1>AgendaTurnos</h1>
+                    <p class="subtitulo">Portal de información y solicitud de horas médicas</p>
+                </div>
+                <div class="estado-servicio">
+                    <span class="punto-verde"></span>
+                    <span>Estado del servicio: Operativo</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor principal">
+        <section class="tarjeta">
+            <h2>Especialidades y horarios disponibles</h2>
+            <p class="descripcion">Consulta referencial de bloques disponibles para atención ambulatoria en el centro médico.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Especialidad</th>
+                        <th>Profesional</th>
+                        <th>Días de atención</th>
+                        <th>Horarios disponibles</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Medicina General</td>
+                        <td>Dra. Camila Rojas</td>
+                        <td>Lunes a Viernes</td>
+                        <td>09:00 - 11:30 / 15:00 - 17:00</td>
+                        <td>Disponible</td>
+                    </tr>
+                    <tr>
+                        <td>Pediatría</td>
+                        <td>Dr. Felipe Morales</td>
+                        <td>Lunes, Miércoles y Viernes</td>
+                        <td>10:00 - 13:00</td>
+                        <td>Disponible</td>
+                    </tr>
+                    <tr>
+                        <td>Cardiología</td>
+                        <td>Dra. Valeria Soto</td>
+                        <td>Martes y Jueves</td>
+                        <td>14:30 - 18:00</td>
+                        <td>Cupos limitados</td>
+                    </tr>
+                    <tr>
+                        <td>Kinesiología</td>
+                        <td>Klgo. Andrés Navarro</td>
+                        <td>Lunes a Jueves</td>
+                        <td>08:30 - 12:30</td>
+                        <td>Disponible</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Solicitud de hora médica (simulación visual)</h2>
+            <p class="descripcion">Este formulario es demostrativo y no envía datos a una base de datos ni a servidores externos.</p>
+            <form class="formulario-turno" action="#" method="post" onsubmit="return false;">
+                <div class="campo">
+                    <label for="nombre">Nombre completo del paciente</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez González">
+                </div>
+                <div class="campo">
+                    <label for="rut">RUT</label>
+                    <input type="text" id="rut" name="rut" placeholder="Ej. 12.345.678-9">
+                </div>
+                <div class="campo">
+                    <label for="especialidad">Especialidad requerida</label>
+                    <select id="especialidad" name="especialidad">
+                        <option value="medicina-general">Medicina General</option>
+                        <option value="pediatria">Pediatría</option>
+                        <option value="cardiologia">Cardiología</option>
+                        <option value="kinesiologia">Kinesiología</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="bloque">Bloque horario preferido</label>
+                    <select id="bloque" name="bloque">
+                        <option value="manana">Mañana (08:30 - 12:30)</option>
+                        <option value="tarde">Tarde (14:30 - 18:00)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-solicitar">Solicitar hora (solo demostración)</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <div class="contenedor">
+            <span>AgendaTurnos | Entorno local en Docker (puerto 8080) | </span>
+            <a href="/verificacion.html">Ver estado en verificacion.html</a>
+        </div>
+    </footer>
+</body>
+</html>

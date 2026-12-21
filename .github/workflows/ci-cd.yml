@@ -1,0 +1,88 @@
+name: CI/CD AgendaTurnos
+
+# Disparadores: se ejecuta al hacer push en main o al abrir/actualizar un pull request hacia main
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+# Permisos minimos de lectura sobre el repositorio
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: Construccion de la imagen Docker y validacion sintactica de compose.yaml
+  build:
+    name: Build de imagen Docker
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga el codigo exacto del commit o pull request en el runner
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Verifica que la definicion declarativa de compose.yaml no tenga errores de sintaxis
+      - name: Validar sintaxis de compose.yaml
+        run: docker compose config -q
+
+      # Construye la imagen Docker del portal AgendaTurnos usando el Dockerfile
+      - name: Construir imagen Docker
+        run: docker build -t agenda-turnos:ci .
+
+  # Job 2: Pruebas de contenido y verificacion de rutas sobre el contenedor
+  test:
+    name: Pruebas de contenido y verificacion
+    # Dependencia obligatoria: solo corre si el job build finalizo sin errores
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Comprueba que existan los archivos obligatorios y el contenido minimo de AgendaTurnos
+      - name: Validar archivos y contenido del portal
+        run: |
+          test -f src/index.html
+          test -f src/styles.css
+          test -f src/verificacion.html
+          grep -q "AgendaTurnos" src/index.html
+          grep -q "Especialidades y horarios disponibles" src/index.html
+          grep -q "AgendaTurnos OK" src/verificacion.html
+
+      # Construye la imagen, levanta un contenedor temporal y valida HTTP 200 en / y /verificacion.html
+      - name: Probar respuesta HTTP de la imagen construida
+        run: |
+          docker build -t agenda-turnos:test .
+          docker run -d --name agenda-turnos-test -p 8080:80 agenda-turnos:test
+          sleep 3
+          curl --fail --silent http://localhost:8080/ | grep -q "AgendaTurnos"
+          curl --fail --silent http://localhost:8080/verificacion.html | grep -q "AgendaTurnos OK"
+          docker rm -f agenda-turnos-test
+
+  # Job 3: Despliegue simulado controlado en entorno de desarrollo
+  deploy:
+    name: Deploy simulado con Docker Compose
+    # Dependencia: solo inicia si build y test aprobaron
+    needs: test
+    # Condicion: restringido unicamente a push en la rama main (no corre en pull_request)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Levanta el servicio en segundo plano con Docker Compose
+      - name: Levantar servicio con Docker Compose
+        run: docker compose up -d --build
+
+      # Espera brevemente y comprueba estado del contenedor y respuesta de verificacion.html
+      - name: Verificar estado y ruta de verificacion
+        run: |
+          sleep 5
+          docker compose ps
+          curl --fail --silent http://localhost:8080/verificacion.html | grep -q "AgendaTurnos OK"
+
+      # Limpieza segura: detiene y elimina contenedores y redes incluso si falla un paso previo
+      - name: Limpiar entorno simulado
+        if: always()
+        run: docker compose down --volumes

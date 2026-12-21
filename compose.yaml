@@ -1,0 +1,19 @@
+# Definicion declarativa del servicio AgendaTurnos para entorno local y CI/CD
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agenda-turnos-web
+    # Mapea el puerto 8080 del equipo local al puerto 80 del contenedor Nginx
+    ports:
+      - "8080:80"
+    # Comprueba periodicamente que la ruta verificacion.html responda sin errores
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/verificacion.html"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    # Reinicio automatico ante caidas, salvo detencion manual con docker compose down
+    restart: unless-stopped
