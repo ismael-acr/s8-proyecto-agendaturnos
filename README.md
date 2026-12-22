@@ -1,4 +1,4 @@
-# AgendaTurnos - Portal Web de Horas Médicas
+# AgendaTurnos - Portal Web de Horas Médicas v1
 
 Proyecto del portafolio técnico de la asignatura DevOps (DEVPS1301 - IACC). Corresponde a una aplicación web estática servida con Nginx en Docker, validada mediante GitHub Actions y monitoreada localmente con docker logs y docker stats.
 
